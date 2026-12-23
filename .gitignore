@@ -1,0 +1,12 @@
+.DS_Store
+__pycache__/
+.tmp/
+.local/
+.ghfs/
+.artideck
+.lake/
+**/bench/keys/
+**/cases_private/
+site/
+ledger/.lock
+.lock

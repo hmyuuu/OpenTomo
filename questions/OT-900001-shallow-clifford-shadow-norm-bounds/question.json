@@ -1,0 +1,92 @@
+{
+  "id": "OT-900001",
+  "slug": "shallow-clifford-shadow-norm-bounds",
+  "title": "Minimum-depth local-circuit shadow ensembles for bounded-weight Pauli observables",
+  "domain": "shadows",
+  "profile": "witness",
+  "status": "proposed",
+  "priority": 1,
+  "origin": {
+    "legacy_id": null,
+    "collection": "OpenTomo literature seed",
+    "source": "literature:huang2020-bertoni2024-schuster2024",
+    "literature": "open"
+  },
+  "poser": {
+    "agent": "literature-curator",
+    "family": "google",
+    "session": "seed-opentomo-2026-12-23"
+  },
+  "statement": "For an n-qubit 1D chain (n in {6, 8, 10, 12}) measured via depth-d brick-wall 2-qubit Clifford circuits followed by computational-basis readout, determine the exact minimum circuit depth d*(n, k) and an explicit sampling ensemble (with certified exact inverse shadow channel M^{-1}) that minimizes the worst-case shadow norm max_{|P|=k} ||P||_sh^2 over all contiguous and non-contiguous weight-k Pauli observables (k in {3, 4}), strictly beating the single-qubit Pauli shadow bound 3^k and quantifying the finite-n gap to the global Clifford limit 2^n + 1.",
+  "next_step": "Compute exact Pauli-weight transfer-matrix eigenvalues and explicit optimal depth-d ensembles for n=6, 8 and k=3, 4.",
+  "open_part": "Tight finite-n optimal depth d*(n, k) and worst-case shadow norm for non-contiguous k=4 Paulis on n=8, 10, 12.",
+  "known": [
+    {
+      "instance": "d=0 (single-qubit Pauli shadows), any n, weight k",
+      "lower": "3^k",
+      "upper": "3^k",
+      "status": "solved (Huang, Kueng & Preskill 2020)",
+      "source": "arXiv:2002.08953"
+    },
+    {
+      "instance": "Shallow brick-wall Clifford circuits, depth d = O(log n)",
+      "lower": "open (exact finite-n constant)",
+      "upper": "O(n^c) for contiguous/bounded-support observables",
+      "status": "open for exact finite-n worst-case k-local constant",
+      "source": "arXiv:2209.12924"
+    }
+  ],
+  "answer_type": "exact ensemble specification + certified Pauli shadow-norm table (JSON) and verifier",
+  "acceptance": {
+    "checker": "checker/check.py",
+    "rule": "Checker independently constructs the Pauli transfer matrix of the submitted depth-d 2-qubit Clifford brick-wall ensemble (or exact probability distribution over gate layers), verifies invertibility of the shadow channel M on all weight-k Paulis, and computes max_{|P|=k} ||P||_sh^2 to <= 1e-9 precision.",
+    "upper_certificate": "Explicit depth-d 2-qubit Clifford layer distribution + exact channel eigenvalues.",
+    "lower_certificate": "Exact transfer-matrix / SDP lower bound ruling out smaller worst-case shadow norm at depth d-1.",
+    "improvement_threshold": 0.05,
+    "python": "system",
+    "check_minutes": 10,
+    "verifier": "required",
+    "inputs": []
+  },
+  "falsifier": "An explicit weight-k Pauli operator P whose exact shadow norm under the submitted ensemble exceeds the claimed worst-case bound or 3^k.",
+  "vacuity_check": "Submitting d=0 single-qubit Clifford shadows (norm 3^k) or a non-invertible (tomographically incomplete) measurement channel must fail.",
+  "metric": {
+    "text": "Worst-case squared shadow norm max_{|P|=k} ||P||_sh^2 at fixed (n=8, k=4, d<=3); smaller is better.",
+    "name": "worst_case_shadow_norm",
+    "direction": "min",
+    "unit": "variance_factor"
+  },
+  "milestones": {
+    "L1": "Exact verified shadow-norm table for n=6, k=3 beating 3^3 = 27 at depth d <= 2.",
+    "L2": "Exact verified shadow-norm table for n=8, k=4 strictly below 3^4 = 81 at depth d <= 3 with >= 15% reduction.",
+    "L3": "Exact optimal depth d*(n, k) and matching lower-bound certificate across n in {6, 8, 10}, k in {3, 4}.",
+    "L4": "Machine-verified certificate extending to n=12 and arbitrary non-contiguous weight-4 Paulis."
+  },
+  "budget": {
+    "class": "M",
+    "ram_gib": 4,
+    "wall_minutes": 90,
+    "colab": false
+  },
+  "hardware": "none",
+  "notes_for_solver": "Exploit Pauli-weight / entanglement-feature Markov chains over local 2-qubit Clifford twirls so exact channel diagonalization scales linearly in Pauli support rather than exponentially in 4^n.",
+  "related": [
+    "OT-900002",
+    "OT-900003"
+  ],
+  "legacy_results": [],
+  "refs": [
+    {
+      "text": "Huang, Kueng & Preskill, Predicting many properties of a quantum system from very few measurements, Nature Physics 16, 1050-1057 (2020), arXiv:2002.08953",
+      "url": "https://arxiv.org/abs/2002.08953"
+    },
+    {
+      "text": "Bertoni, Haferkamp, Hinsche, Ioannou, Eisert & Pashayan, Shallow shadows: Expectation estimation using low-depth random Clifford circuits, Phys. Rev. Lett. 133, 020602 (2024), arXiv:2209.12924",
+      "url": "https://arxiv.org/abs/2209.12924"
+    },
+    {
+      "text": "Schuster, Haferkamp & Huang, Random unitaries in extremely low depth, arXiv:2407.07754 (2024)",
+      "url": "https://arxiv.org/abs/2407.07754"
+    }
+  ]
+}

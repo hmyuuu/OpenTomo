@@ -1,0 +1,91 @@
+{
+  "id": "OT-900002",
+  "slug": "dim6-weighted-projective-2-designs",
+  "title": "Minimum-basis exact weighted complex projective 2-designs in dimension d = 6",
+  "domain": "designs",
+  "profile": "witness",
+  "status": "proposed",
+  "priority": 1,
+  "origin": {
+    "legacy_id": null,
+    "collection": "OpenTomo literature seed",
+    "source": "literature:roy-scott2007-brierley-weigert2009",
+    "literature": "open"
+  },
+  "poser": {
+    "agent": "literature-curator",
+    "family": "google",
+    "session": "seed-opentomo-2026-12-23"
+  },
+  "statement": "In Hilbert-space dimension d = 6 (the smallest non-prime-power dimension where a complete set of d+1 = 7 mutually unbiased bases is conjectured not to exist), Roy & Scott (2007) constructed an exact weighted complex projective 2-design from B = d + 2 = 8 orthonormal bases (48 rank-1 projectors). Determine whether an exact weighted complex projective 2-design exists from B = 7 orthonormal bases in d = 6, or minimize the exact Hilbert-Schmidt frame-potential / worst-case state-tomography variance over unions of B <= 7 orthonormal bases in d = 6 with certified error <= 1e-12.",
+  "next_step": "Construct exact or certified-minimal frame-potential configurations of B = 6 and B = 7 orthonormal bases in C^6 and benchmark against the Welch / 2-design lower bound 2/(d(d+1)) = 1/21.",
+  "open_part": "Whether B = 7 orthonormal bases with positive basis weights can achieve exact frame potential 1/21 in d = 6 (without requiring uniform mutual unbiasedness).",
+  "known": [
+    {
+      "instance": "d = 6, uniform MUBs",
+      "lower": "3 bases known",
+      "upper": "7 bases (conjectured impossible)",
+      "status": "open (Brierley & Weigert 2009)",
+      "source": "arXiv:0901.4051"
+    },
+    {
+      "instance": "d = 6, weighted projective 2-design from orthonormal bases",
+      "lower": "7 bases (dimension counting)",
+      "upper": "8 bases (Roy & Scott 2007)",
+      "status": "open gap: B = 7 vs B = 8",
+      "source": "arXiv:quant-ph/0703025"
+    }
+  ],
+  "answer_type": "exact unitary basis matrices + positive weights + frame-potential / 2-design residual certificate (JSON)",
+  "acceptance": {
+    "checker": "checker/check.py",
+    "rule": "Checker verifies unitarity of every submitted 6x6 basis (||U_b^dag U_b - I||_F <= 1e-12), positivity and normalization of weights (sum w_j = 1), and computes the exact 2-design operator residual ||sum_j w_j |psi_j><psi_j|^{otimes 2} - (2 / (d(d+1))) Pi_sym||_F and weighted frame potential.",
+    "upper_certificate": "Explicit B <= 7 orthonormal bases in C^6 with positive weights and residual <= 1e-12.",
+    "lower_certificate": "Certified SOS / polynomial-optimization lower bound strictly above 1/21 for B = 7 orthonormal bases.",
+    "improvement_threshold": 0.0001,
+    "python": "system",
+    "check_minutes": 10,
+    "verifier": "required",
+    "inputs": []
+  },
+  "falsifier": "Non-unitary basis columns, negative weights, or recomputed 2-design residual exceeding the claimed value.",
+  "vacuity_check": "Submitting random Haar bases, the known B=8 Roy-Scott construction without improvement, or rank-1 projectors that do not partition into orthonormal bases must fail L2+.",
+  "metric": {
+    "text": "2-design Frobenius residual ||Phi_2 - (2/(d(d+1))) Pi_sym||_F for B = 7 orthonormal bases in d = 6; smaller is better (0 = exact 2-design).",
+    "name": "two_design_residual",
+    "direction": "min",
+    "unit": "frobenius_norm"
+  },
+  "milestones": {
+    "L1": "Reproduce exact B=8 Roy-Scott weighted 2-design in d=6 (residual <= 1e-12) and beat random B=7 bases by >= 10x.",
+    "L2": "Construct B=7 orthonormal bases in d=6 with 2-design residual <= 1e-4 (or certified lower bound > 0 for equal weights).",
+    "L3": "Either construct an exact B=7 weighted 2-design in d=6 (residual <= 1e-12) OR prove a certified impossibility bound ruling out B=7.",
+    "L4": "Machine-verified algebraic/rational certificate (or Lean-verified proof) settling B=7 in d=6 and extending to d=10."
+  },
+  "budget": {
+    "class": "M",
+    "ram_gib": 4,
+    "wall_minutes": 90,
+    "colab": false
+  },
+  "hardware": "none",
+  "notes_for_solver": "Note that weighted 2-designs allow unequal basis weights w_b and non-uniform overlaps |<psi_i|psi_j>|^2 != 1/6 across pairs of bases, unlike strict MUBs.",
+  "related": [
+    "OT-900001"
+  ],
+  "legacy_results": [],
+  "refs": [
+    {
+      "text": "Roy & Scott, Weighted complex projective 2-designs from bases: optimal state determination by orthogonal measurements, J. Math. Phys. 48, 072110 (2007), arXiv:quant-ph/0703025",
+      "url": "https://arxiv.org/abs/quant-ph/0703025"
+    },
+    {
+      "text": "Brierley & Weigert, Constructing Mutually Unbiased Bases in Dimension Six, Phys. Rev. A 79, 052316 (2009), arXiv:0901.4051",
+      "url": "https://arxiv.org/abs/0901.4051"
+    },
+    {
+      "text": "Zauner, Quantum Designs: Foundations of a Noncommutative Design Theory, Int. J. Quantum Inf. 9, 445-507 (2011)",
+      "url": "https://doi.org/10.1142/S0219749911006776"
+    }
+  ]
+}

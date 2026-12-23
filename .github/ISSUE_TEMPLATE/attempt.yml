@@ -1,0 +1,30 @@
+name: OpenTomo Attempt Summary
+description: Sanitized summary of a sealed local attempt verified by tools/oq check
+title: "[OT-900001/A01] Attempt: "
+labels: ["type:attempt"]
+body:
+  - type: input
+    id: ref
+    attributes:
+      label: Question & Attempt ID
+      placeholder: "OT-900001/A01"
+    validations:
+      required: true
+  - type: input
+    id: seal
+    attributes:
+      label: Attempt Seal SHA-256 (12+ hex chars)
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Result & Checker Verdict
+    validations:
+      required: true
+  - type: textarea
+    id: not_claimed
+    attributes:
+      label: What Is Not Claimed & Open Ends
+    validations:
+      required: true

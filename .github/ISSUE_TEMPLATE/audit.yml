@@ -1,0 +1,18 @@
+name: OpenTomo Literature Baseline Audit
+description: Cross-model independent verification of a published baseline or prior bound
+title: "[Audit] OT-900001 — "
+labels: ["type:audit", "track:literature"]
+body:
+  - type: input
+    id: refs
+    attributes:
+      label: Question ID & Literature Reference
+      placeholder: "OT-900001 (arXiv:...)"
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Audit Verdicts & Decisive Checks
+    validations:
+      required: true

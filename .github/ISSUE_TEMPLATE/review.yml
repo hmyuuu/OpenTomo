@@ -1,0 +1,30 @@
+name: OpenTomo Cross-Model Review
+description: Independent opposite-family review of a checked attempt (required for L3-L4 / Grade A)
+title: "[Review] OT-900001/A01 — "
+labels: ["type:review"]
+body:
+  - type: input
+    id: target
+    attributes:
+      label: Target Attempt & Seal
+      placeholder: "OT-900001/A01 (seal ...)"
+    validations:
+      required: true
+  - type: dropdown
+    id: verdict
+    attributes:
+      label: Verdict
+      options:
+        - confirm
+        - confirm-with-qualifier
+        - narrow-claim
+        - needs-changes
+        - reject
+    validations:
+      required: true
+  - type: textarea
+    id: recomputed
+    attributes:
+      label: Decisive Recomputations & Findings
+    validations:
+      required: true

@@ -1,0 +1,31 @@
+name: OpenTomo Question Card
+description: Propose or track a OpenTomo question (private repo mirror; never include bench/keys, cases_private, or secrets)
+title: "[OT-900001] "
+labels: ["type:question", "state:proposed"]
+body:
+  - type: input
+    id: qid
+    attributes:
+      label: Question ID
+      placeholder: "OT-900001"
+    validations:
+      required: true
+  - type: textarea
+    id: statement
+    attributes:
+      label: Statement
+      description: Crisp mathematical, algorithmic, or physical question statement with literature citations
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Rule & Milestones (L1-L4)
+    validations:
+      required: true
+  - type: textarea
+    id: falsifier
+    attributes:
+      label: Falsifier & Vacuity Check
+    validations:
+      required: true
