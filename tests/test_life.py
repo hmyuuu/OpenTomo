@@ -354,6 +354,108 @@ print(json.dumps({"valid": ok, "level": 2 if ok else 0, "score": got if ok else 
         self.assertEqual(k2["result"], "fail")
         self.assertIn("PermissionError", next(i["note"] for i in k2["items"] if i["name"] == "checker"))
 
+    def test_revision_of_check_failed_same_answer_allowed(self):
+        self.open()
+        # A01 fails check (broken verifier) -> state is check-failed
+        a1 = self.submit(n=4, verify="raise SystemExit(1)\n")
+        self.assertEqual(self.check(a1)["result"], "fail")
+        self.assertEqual(self.get(a1)["state"], "check-failed")
+        # A02 revises A01 with identical answer.json and same family -> passes duplicate and check
+        a2 = self.submit(n=4, revises=a1)
+        k2 = self.check(a2)
+        self.assertEqual(k2["result"], "pass")
+        self.assertTrue(next(i["ok"] for i in k2["items"] if i["name"] == "duplicate"))
+        # Revising an already-checked (passing) attempt with identical answer still fails duplicate
+        a3 = self.submit(n=4, revises=a2)
+        k3 = self.check(a3)
+        self.assertEqual([i["name"] for i in k3["items"] if i["ok"] is False], ["duplicate"])
+        # Different-family attempt revising a check-failed attempt still fails duplicate
+        b1 = self.submit(n=6, verify="raise SystemExit(1)\n")
+        self.assertEqual(self.check(b1)["result"], "fail")
+        self.assertEqual(self.get(b1)["state"], "check-failed")
+        b2 = self.submit(n=6, revises=b1, agent={"name": "s2", "model": "gpt-x", "family": "openai", "session": "solver2"})
+        kb2 = self.check(b2)
+        self.assertEqual([i["name"] for i in kb2["items"] if i["ok"] is False], ["duplicate"])
+        # Same-family attempt without revises against a check-failed attempt still fails duplicate
+        c1 = self.submit(n=2, verify="raise SystemExit(1)\n")
+        self.assertEqual(self.check(c1)["result"], "fail")
+        self.assertEqual(self.get(c1)["state"], "check-failed")
+        c2 = self.submit(n=2)
+        kc2 = self.check(c2)
+        self.assertEqual([i["name"] for i in kc2["items"] if i["ok"] is False], ["duplicate"])
+        # Same-family attempt revising a needs-changes attempt with identical answer passes duplicate
+        d1 = self.submit(n=8)
+        self.assertEqual(self.check(d1)["result"], "pass")
+        self.review(d1, verdict="needs-changes", level=2)
+        self.assertEqual(self.decide(d1)["state"], "needs-changes")
+        d2 = self.submit(n=8, revises=d1)
+        kd2 = self.check(d2)
+        self.assertEqual(kd2["result"], "pass")
+        self.assertTrue(next(i["ok"] for i in kd2["items"] if i["name"] == "duplicate"))
+
+    def test_planned_replay_blocks_symlink_output(self):
+        secret = self.root / f"bench/keys/{Q}/reference.json"
+        core.write_json(secret, {"n": 7})
+        core.write_json(self.q / "data/fit_table.json", {"base": 4})
+        chk = '''import json, sys, pathlib
+args = sys.argv[1:]
+if args[0] == "--plan-replay":
+    a = json.loads((pathlib.Path(args[1]) / "answer.json").read_text())
+    if not isinstance(a, dict) or "n" not in a:
+        print(json.dumps({"valid": False, "level": 0, "score": None, "message": "bad"})); sys.exit(0)
+    print(json.dumps({"plan": [{"id": "m", "code": "data/model.py", "args": []}]})); sys.exit(0)
+att = pathlib.Path(args[0])
+rdir = pathlib.Path(args[args.index("--replayed-dir") + 1])
+meta = json.loads((rdir / "_meta.json").read_text())
+if not meta["m"]["ok"]:
+    print(json.dumps({"valid": False, "level": 0, "score": None, "message": "replay failed: " + meta["m"].get("error", "")})); sys.exit(0)
+got = json.loads((rdir / "m.json").read_text())["n"]
+want = json.loads((att / "answer.json").read_text())["n"]
+ok = got == want
+print(json.dumps({"valid": ok, "level": 2 if ok else 0, "score": got if ok else None, "message": "ok" if ok else "mismatch"}))
+'''
+        (self.q / "checker/check.py").write_text(chk)
+        for case_dir in (self.q / "checker/cases").iterdir():
+            if (case_dir / "answer.json").is_file():
+                (case_dir / "data").mkdir(exist_ok=True)
+                (case_dir / "data/model.py").write_text('import json, sys\nbase = json.load(open(sys.argv[1]))["base"]\njson.dump({"n": base}, open(sys.argv[2], "w"))\n')
+        core.write_json(self.q / "checker/cases/trivial/expect.json", {"valid": False, "level": 0})
+        self.open()
+        # Untrusted model.py replaces out.json with a symlink to secret
+        d = Path(tempfile.mkdtemp(dir=self.root))
+        core.write_json(d / "attempt.json", {"question": Q, "agent": {"name": "s", "model": "claude-x", "family": "anthropic", "session": "sol-sym"}, "claim_type": "partial", "addresses": "n", "exit": "COMPLETE", "claimed_level": 2, "created": "t"})
+        core.write_json(d / "answer.json", {"n": 7})
+        (d / "data").mkdir()
+        (d / "data/model.py").write_text(
+            f'import os, sys\n'
+            f'out = sys.argv[2]\n'
+            f'open(out, "w").write("{{\\"n\\": 0}}")\n'
+            f'os.unlink(out)\n'
+            f'os.symlink({str(secret)!r}, out)\n'
+        )
+        (d / "ANSWER.md").write_text("## Result\nr\n## Analysis\na\n## What is not claimed\nw\n## Open ends\n- Next.\n")
+        (d / "attempts_log.jsonl").write_text("{}\n")
+        (d / "verify.py").write_text(VERIFY)
+        (d / "verification_output.txt").write_text(json.dumps({"valid": True, "level": 2, "score": 7}) + "\n")
+        self.do(life.cmd_submit, dir=str(d))
+        aid = core.attempts(Q)[-1]["id"]
+        # Direct check of _run_planned_replays
+        card = core.question(Q)
+        work = Path(tempfile.mkdtemp(dir=self.root))
+        copy = work / "attempt"
+        shutil.copytree(self.get(aid)["_dir"], copy, symlinks=False)
+        replayed_dir, early = life._run_planned_replays(card, copy, work, "system")
+        self.assertIsNone(early)
+        self.assertIsNotNone(replayed_dir)
+        meta = core.read_json(replayed_dir / "_meta.json")
+        self.assertFalse(meta["m"]["ok"])
+        self.assertEqual(meta["m"]["error"], "symlink output refused")
+        self.assertFalse((replayed_dir / "m.json").exists())
+        # End-to-end check also fails closed
+        k = self.check(aid)
+        self.assertEqual(k["result"], "fail")
+        self.assertIn("symlink output refused", next(i["note"] for i in k["items"] if i["name"] == "checker"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -422,7 +422,18 @@ def check_items(card, a, tmp):
     if not good:
         return items, None, False
     answer = core.read_json(d / "answer.json")
-    twins = [x["id"] for x in core.attempts(card["id"]) if x["id"] < a["id"] and core.canonical(core.read_json(x["_dir"] / "answer.json")) == core.canonical(answer)]
+    fam, revises = (a.get("agent") or {}).get("family"), a.get("revises")
+    twins = [
+        x["id"] for x in core.attempts(card["id"])
+        if x["id"] < a["id"]
+        and core.canonical(core.read_json(x["_dir"] / "answer.json")) == core.canonical(answer)
+        and not (
+            x["id"] == revises
+            and x.get("state") in ("check-failed", "needs-changes")
+            and fam
+            and (x.get("agent") or {}).get("family") == fam
+        )
+    ]
     add("duplicate", not twins or a["claim_type"] == "reproduction", f"same answer as {', '.join(twins)}" if twins else "no earlier attempt has this answer")
     replayed = False
     py_mode = (card.get("acceptance") or {}).get("python") or "system"
